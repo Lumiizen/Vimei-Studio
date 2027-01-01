@@ -1,0 +1,15 @@
+{
+  "art": "coffee",
+  "duration": 8,
+  "color": "#12836D",
+  "scenes": [
+    {"at": 0, "layout": "headline", "kicker": "Coffee notes   /   01", "title": "一杯咖啡", "accent": "三种香气"},
+    {"at": 2.1, "layout": "steps", "kicker": "Aroma guide", "title": "你闻到了哪一种？", "items": ["花香", "果香", "坚果香"], "icons": ["flower","citrus","bean"]},
+    {"at": 5.1, "layout": "quote", "kicker": "Take a moment", "title": "闭上眼，闻一闻", "accent": "再喝第一口"}
+  ],
+  "captions": [
+    {"from":0,"to":2.1,"text":"第一口先别急着喝","highlight":"第一口","translation":"Before your first sip"},
+    {"from":2.1,"to":4.1,"text":"闻闻是花香还是果香","highlight":"果香","translation":"Floral or fruity?"},
+    {"from":4.1,"to":6.6,"text":"也许还有坚果香","highlight":"坚果香","translation":"Maybe a hint of nuts"}
+  ]
+}

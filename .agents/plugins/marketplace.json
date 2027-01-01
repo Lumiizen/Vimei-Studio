@@ -1,0 +1,10 @@
+{
+  "name": "vimecard-tools",
+  "interface": {"displayName": "VimeCard"},
+  "plugins": [{
+    "name": "vimecard",
+    "source": {"source": "local", "path": "./plugins/vimecard"},
+    "policy": {"installation": "AVAILABLE", "authentication": "ON_INSTALL"},
+    "category": "Productivity"
+  }]
+}

@@ -10,6 +10,8 @@ node_modules/
 
 .remotion/
 
-.vimecard-previews/
+.vimei-previews/
 __pycache__/
 *.pyc
+
+.vimecard-previews/

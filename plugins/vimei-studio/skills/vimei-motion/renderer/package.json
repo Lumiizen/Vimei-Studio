@@ -1,6 +1,6 @@
 {
-  "name": "vimecard-motion",
-  "version": "0.3.1",
+  "name": "vimei-motion",
+  "version": "0.4.0",
   "private": true,
   "type": "module",
   "engines": {

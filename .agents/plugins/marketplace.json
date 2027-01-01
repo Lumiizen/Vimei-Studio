@@ -1,9 +1,9 @@
 {
-  "name": "vimecard-tools",
-  "interface": {"displayName": "VimeCard"},
+  "name": "vimei-tools",
+  "interface": {"displayName": "Vimei Studio"},
   "plugins": [{
-    "name": "vimecard",
-    "source": {"source": "local", "path": "./plugins/vimecard"},
+    "name": "vimei-studio",
+    "source": {"source": "local", "path": "./plugins/vimei-studio"},
     "policy": {"installation": "AVAILABLE", "authentication": "ON_INSTALL"},
     "category": "Productivity"
   }]

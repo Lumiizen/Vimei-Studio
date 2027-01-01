@@ -1,0 +1,6 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "vimei-studio",
+  "version": "0.4.1",
+  "description": "Start with @vimei → Vimei Studio · Vimei Cut. Creative Edit researches references, plans each scene and reviews previews. 中英文创意剪辑。"
+}

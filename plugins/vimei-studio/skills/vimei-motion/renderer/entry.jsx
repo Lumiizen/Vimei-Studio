@@ -1,4 +1,5 @@
 import React from 'react';
+import {sceneStyle} from './direction.mjs';
 import {AbsoluteFill,Audio,Composition,Img,OffthreadVideo,Sequence,registerRoot,staticFile,useCurrentFrame} from 'remotion';
 import {useGsapTimeline} from '@remotion/gsap';
 
@@ -62,7 +63,7 @@ function TypePanel({p,s}) {
     if(bold) {
       timeline.fromTo(selector('.phrase'),{opacity:0,y:48},{opacity:1,y:0,duration:.33*beat,stagger:.135*beat,ease:'power3.out'},0);
     } else {
-      timeline.fromTo(selector('.phrase'),{opacity:0,scale:.78,y:18},{opacity:1,scale:1,y:0,duration:.38,ease:'back.out(1.7)',stagger:.13},0);
+      timeline.fromTo(selector('.phrase'),{opacity:0,scale:.78,y:18},{opacity:1,scale:1,y:0,duration:.38*beat,ease:'back.out(1.7)',stagger:.13*beat},0);
     }
   });
   const words=[s.title,s.accent].filter(Boolean);
@@ -77,7 +78,7 @@ function TypePanel({p,s}) {
         const primary=k===words.length-1;
         const sz=size(word,bold?833:741,bold?(primary?156:107):(primary?106:74));
         const look=bold?{color:primary?light:white,fontSize:sz}:
-          {background:primary?'#fffaf0':tint(p.color,.08),color:primary?ink:'#fff',fontSize:sz};
+          {background:primary?tint(p.color,.89):tint(p.color,.08),color:primary?ink:'#fff',fontSize:sz};
         return <div className="phrase" key={k} style={{marginTop:k?(bold?6:-4):0,marginLeft:primary?24:-38}}>
           <div style={{...base,...look,whiteSpace:'nowrap'}}>{word}</div>
         </div>;
@@ -142,15 +143,73 @@ function Caption({c,color,style}) {
     {c.translation?<div className="line" style={{marginTop:8}}><span style={{...pill,fontSize:size(c.translation,814,42,2),fontWeight:530,padding:'7px 24px'}}>{c.translation}</span></div>:null}
   </div>;
 }
+// Keep the face clear. A timed accent is part of the sentence, not a second subtitle.
+function Editorial({p,s,i}) {
+  const current=useCurrentFrame();
+  const t=current/30;
+  const length=Math.round(30*(p.scenes[i+1]?.at??p.duration))-Math.round(s.at*30);
+  const fadeIn=p.scenes[i-1]?.layout==='clean'?Math.min(1,(current+1)/5):1;
+  const fadeOut=p.scenes[i+1]?.layout==='clean'?Math.min(1,(length-current)/5):1;
+  const speed={natural:1.12,balanced:1,fast:.82}[p.pace];
+  const scope=useGsapTimeline(({timeline,selector})=>{
+    timeline.fromTo(selector('.lead'),{opacity:0,y:16},{opacity:1,y:0,duration:.21*speed,ease:'power2.out'},0);
+    if (s.translation) timeline.fromTo(selector('.subline'),{opacity:0,y:5},
+      {opacity:1,y:0,duration:.18*speed,ease:'power2.out'},.05);
+  },{dependencies:[s.title,s.translation,speed]});
+  const cue=s.accentAt===undefined ? .16*speed:s.accentAt-s.at;
+  const progress=Math.min(1,Math.max(0,(t-cue)/(.32*speed)));
+  const stroke=Math.min(1,Math.max(0,(t-cue-.17*speed)/(.34*speed)));
+  const centered=s.layout==='quote';
+  const edge=tint(p.color,.60);
+  const brush='"Xingkai SC","STXingkai","Kaiti SC","KaiTi",'+serif;
+  const fontSize=(word,maxWidth,base)=>Math.min(base,size(word,maxWidth,base));
+  return <AbsoluteFill ref={scope} style={{fontFamily:serif,opacity:fadeIn*fadeOut,color:'#fff9ea',textShadow:'0 4px 14px #271408b0'}}>
+    <AbsoluteFill style={{background:'linear-gradient(to bottom,transparent 43%,rgba(26,14,6,.10) 50%,rgba(26,14,6,.64) 70%,rgba(26,14,6,.45) 100%)'}}/>
+    <div style={{position:'absolute',left:104,width:828,bottom:416,textAlign:centered?'center':'left',whiteSpace:'nowrap'}}>
+      <div className="lead">
+        {s.kicker?<div style={{fontSize:fontSize(s.kicker,725,43),letterSpacing:3,marginBottom:14}}>{s.kicker}</div>:null}
+        <div style={{fontSize:fontSize(s.title,790,s.accent?92:110),lineHeight:1.18,fontWeight:650,letterSpacing:1}}>{s.title}</div>
+      </div>
+      {s.accent?<div style={{position:'relative',display:'inline-block',margin:'6px 0 0 -4px',transform:'rotate(-2deg)'}}>
+        <div style={{fontFamily:brush,fontSize:fontSize(s.accent,791,174),lineHeight:1.12,fontWeight:700,color:edge,
+          padding:'0 14px 6px',clipPath:'inset(-12% '+(100-100*progress)+'% -12% 0)',opacity:Math.min(1,progress*5)}}>{s.accent}</div>
+        <svg viewBox="0 0 330 32" preserveAspectRatio="none" style={{position:'absolute',bottom:-2,right:12,width:'54%',height:31}}>
+          <path d="M3 24Q183 1 325 14" pathLength="1" fill="none" stroke={edge} strokeWidth="3.6"
+            strokeLinecap="round" strokeDasharray="1" strokeDashoffset={1-stroke}/>
+        </svg>
+      </div>:null}
+      {s.translation?<div className="subline" style={{color:'#fff8e9',fontFamily:'Baskerville, Georgia, '+serif,
+        fontSize:fontSize(s.translation,800,54),fontStyle:'italic',fontWeight:600,lineHeight:1.18,marginTop:26}}>{s.translation}</div>:null}
+    </div>
+  </AbsoluteFill>;
+}
+
+function Treatment({p,s,i}) {
+  if (s.layout==='clean') return null;
+  const style=sceneStyle(p,s);
+  if (style==='editorial') return <Editorial s={s} p={p} i={i}/>;
+  if (style==='motion') return <Panel s={s} p={p} i={i}/>;
+  return <TypePanel s={s} p={{...p,style}}/>;
+}
+
 function Movie({plan:p}) {
   const t=useCurrentFrame();
   const f=x=>Math.round(30*x);
-  const behind=p.foreground && p.style!=='capsule' && p.scenes.findLast(s=>f(s.at)<=t)?.layout==='headline';
-  return <AbsoluteFill style={{background:ink}}>
-    <Footage p={p}/>
-    {p.scenes.map((s,i)=><Sequence key={i} from={f(s.at)} durationInFrames={f(p.scenes[i+1]?.at??p.duration)-f(s.at)}>{p.style==='motion'?<Panel s={s} p={p} i={i}/>:<TypePanel s={s} p={p}/>}</Sequence>)}
-    {behind?<AbsoluteFill><Footage p={p} front/></AbsoluteFill>:null}
-    {p.captions.map((c,i)=><Sequence key={i} from={f(c.from)} durationInFrames={f(c.to)-f(c.from)}><Caption c={c} color={p.color} style={p.style}/></Sequence>)}
+  const i=p.scenes.findLastIndex(s=>f(s.at)<=t);
+  const scene=p.scenes[i], style=sceneStyle(p,scene);
+  const behind=p.foreground && ['bold','motion'].includes(style) && scene.layout==='headline';
+  const [start,end]=scene.zoom??[1,1];
+  const u=(t-f(scene.at))/Math.max(1,f(p.scenes[i+1]?.at??p.duration)-f(scene.at)-1);
+  const camera={transform:'scale('+(start+(end-start)*(.5-.5*Math.cos(Math.PI*u)))+')', transformOrigin:'50% 35%'};
+  return <AbsoluteFill style={{background:ink,overflow:'hidden'}}>
+    <AbsoluteFill style={camera}><Footage p={p}/></AbsoluteFill>
+    {p.scenes.map((s,i)=><Sequence key={i} from={f(s.at)} durationInFrames={f(p.scenes[i+1]?.at??p.duration)-f(s.at)}>
+      <Treatment s={s} p={p} i={i}/>
+    </Sequence>)}
+    {behind?<AbsoluteFill style={camera}><Footage p={p} front/></AbsoluteFill>:null}
+    {p.captions.map((c,i)=><Sequence key={i} from={f(c.from)} durationInFrames={f(c.to)-f(c.from)}>
+      <Caption c={c} color={p.color} style={style}/>
+    </Sequence>)}
     {p.audio?<Audio src={staticFile(p.audio)}/>:null}
   </AbsoluteFill>;
 }

@@ -1,0 +1,20 @@
+{
+  "duration": 6,
+  "style": "motion",
+  "pace": "balanced",
+  "color": "#4A5DB9",
+  "direction": {
+    "mode": "quick",
+    "moments": [{"at": 0, "note": "虚构的排版演示，数字仅作示例。"}],
+    "concept": "先让人看到用时的差异，再解释如何测量。",
+    "reason": "用相同单位比较两种流程，最后回到测试条件。",
+    "look": "蓝紫底，先用大字再给比较条。",
+    "sound": "无声排版测试。"
+  },
+  "scenes": [
+    {"at": 0, "style": "bold", "layout": "headline", "title": "同一件事", "accent": "谁更快？", "intent": "用问题开场。"},
+    {"at": 1.7, "layout": "compare", "title": "示例用时（秒）", "items": ["逐件处理","批量处理"], "values": [12,7], "intent": "用条长表现耗时差异。"},
+    {"at": 4.2, "style": "capsule", "layout": "quote", "title": "别忘了", "accent": "控制测试条件", "intent": "用简短提醒收尾。"}
+  ],
+  "captions": []
+}

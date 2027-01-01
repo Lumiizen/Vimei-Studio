@@ -5,9 +5,9 @@ import {spawnSync} from 'node:child_process';
 import {fileURLToPath} from 'node:url';
 import os from 'node:os';
 import path from 'node:path';
-import {suggest} from '../plugins/vimecard/skills/vimei-motion/renderer/cuts.mjs';
-import {intervals,validate} from '../plugins/vimecard/skills/vimei-motion/renderer/plan.mjs';
-const directory=new URL('../plugins/vimecard/skills/vimei-motion/',import.meta.url);
+import {suggest} from '../plugins/vimei-studio/skills/vimei-motion/renderer/cuts.mjs';
+import {intervals,validate} from '../plugins/vimei-studio/skills/vimei-motion/renderer/plan.mjs';
+const directory=new URL('../plugins/vimei-studio/skills/vimei-motion/',import.meta.url);
 const cli=fileURLToPath(new URL('renderer/run.mjs',directory));
 const sample=()=>JSON.parse(fs.readFileSync(new URL('example.json',directory)));
 test('bilingual sample and a numeric comparison',()=>{
@@ -32,19 +32,24 @@ test('out-of-bounds and overlapping captions, missing evidence',()=>{
   assert.throws(()=>validate(p),/Highlight/);
 });
 test('refuse unapproved render, unknown assets and stale preview',()=>{
-  const cwd=fs.mkdtempSync(path.join(os.tmpdir(),'vimecard-test-'));
+  const cwd=fs.mkdtempSync(path.join(os.tmpdir(),'vimei-test-'));
   const save=(name,p)=>fs.writeFileSync(path.join(cwd,name),JSON.stringify(p));
   const run=(...args)=>spawnSync(process.execPath,[cli,...args],{cwd,encoding:'utf8'});
   try{
     save('motion.json',sample());
     assert.equal(run('check').status,0);
     assert.match(run('render').stderr,/approval/);
-    fs.mkdirSync(path.join(cwd,'.vimecard-previews'));
-    save('.vimecard-previews/1.json',{id:'v1-0123456789abcdef',key:'replaced'});
-    assert.match(run('render','--approved','v1-0123456789abcdef').stderr,/changed/);
+    // Reject stale receipts even when resuming a project from the previous plugin.
+    for(const history of ['.vimecard-previews','.vimei-previews']){
+      fs.mkdirSync(path.join(cwd,history));
+      save(history+'/1.json',{id:'v1-0123456789abcdef',key:'replaced'});
+      assert.match(run('render','--approved','v1-0123456789abcdef').stderr,/Edit or preview changed/);
+    }
+    save('.vimecard-previews/2.json',{id:'v2-0123456789abcdef',key:'legacy'});
+    assert.match(run('render','--approved','v2-0123456789abcdef').stderr,/approval ID unknown/);
     save('motion.json',{...sample(),source:cli});
     assert.notEqual(run('check').status,0);
-    assert.ok(!fs.existsSync(path.join(cwd,'VimeCard-V1.mp4')));
+    assert.ok(!fs.existsSync(path.join(cwd,'Vimei-Studio-V1.mp4')));
   }finally{fs.rmSync(cwd,{recursive:true,force:true});}
 });
 test('pace retains word edges, short rests, and silence at the ends',()=>{
@@ -72,7 +77,7 @@ test('three selectable styles and explicit palette constraints',()=>{
 });
 
 test('missing FFmpeg gives a next step and does not block the demo',()=>{
-  const cwd=fs.mkdtempSync(path.join(os.tmpdir(),'vimecard-setup-'));
+  const cwd=fs.mkdtempSync(path.join(os.tmpdir(),'vimei-setup-'));
   try {
     fs.writeFileSync(path.join(cwd,'clip.mp4'),'fixture');
     fs.writeFileSync(path.join(cwd,'motion.json'),JSON.stringify(sample()));

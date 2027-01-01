@@ -1,4 +1,4 @@
 interface:
-  display_name: "VimeCard · Vimei Cut"
+  display_name: "Vimei Studio · Vimei Cut"
   short_description: "开始剪片 · Start here · 剪自己的视频、看示范或继续项目"
   default_prompt: "用 $vimei-cut 帮我开始，有原片就先看片，没有原片就给我选项。"

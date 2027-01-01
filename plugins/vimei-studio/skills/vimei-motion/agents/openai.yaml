@@ -1,4 +1,4 @@
 interface:
-  display_name: "Vimei Motion · 动效工具"
+  display_name: "Motion Graphics · 动效工具"
   short_description: "Motion tools · 制作动态图形和字幕，口播剪辑请选 Vimei Cut"
   default_prompt: "用 $vimei-motion 制作动效预览。"

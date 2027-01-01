@@ -1,6 +1,0 @@
-{
-  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
-  "name": "vimecard",
-  "version": "0.3.1",
-  "description": "Type @vimecard and select VimeCard · Vimei Cut to edit a video or try a six-second demo. 支持中英文引导剪辑。"
-}

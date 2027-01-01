@@ -1,3 +1,4 @@
+import {validateDirection,validateScene} from './direction.mjs';
 import {createHash} from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -29,7 +30,7 @@ export function intervals(p) {
 }
 
 export function validate(p) {
-  check(['bold','capsule','motion'].includes(p.style??'motion'),'Use bold, capsule or motion.');
+  check(['bold','capsule','motion','editorial'].includes(p.style??'motion'),'Use bold, capsule, motion or editorial.');
   check(['natural','balanced','fast'].includes(p.pace??'balanced'),'Unknown pace.');
   intervals(p);
   check(p && Number.isFinite(p.duration) && p.duration >= 1 && p.duration <= 600, 'Set duration in seconds (1–600).');
@@ -38,11 +39,12 @@ export function validate(p) {
   p.scenes.forEach((s, i) => {
     const next = p.scenes[i+1]?.at ?? p.duration;
     check(Number.isFinite(s.at) && frame(next)-frame(s.at) >= 24, 'Scene '+i+' must last at least 0.8s in increasing order.');
+    validateScene(p,s,i,next);
+    if (s.layout==='clean') return;
     check(['headline','steps','compare','quote'].includes(s.layout), 'Unknown layout at scene '+i);
     check(str(s.title, 52), 'Shorten title at scene '+i);
     for (const field of ['kicker','accent']) if (s[field] !== undefined)
       check(str(s[field], 35), 'Invalid '+field+' at scene '+i);
-    if (p.style==='bold' || p.style==='capsule') check(['headline','quote'].includes(s.layout),'Use headline or quote for this style.');
     if (s.layout === 'steps' || s.layout === 'compare') {
       const n = s.layout === 'steps' ? 3 : 2;
       check(Array.isArray(s.items) && s.items.length === n && s.items.every(x=>str(x,22)), 'Need '+n+' short labels at scene '+i);
@@ -60,6 +62,7 @@ export function validate(p) {
     if (c.highlight !== undefined) check(str(c.highlight) && c.text.includes(c.highlight), 'Highlight must occur in the caption.');
     end = c.to;
   }
+  if (p.direction!==undefined) validateDirection(p);
   return p;
 }
 

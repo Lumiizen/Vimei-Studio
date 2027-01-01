@@ -1,0 +1,15 @@
+{
+  "name": "vimei-studio",
+  "version": "0.4.1",
+  "description": "Start with @vimei → Vimei Studio · Vimei Cut. Creative Edit researches references, plans each scene and reviews previews. 中英文创意剪辑。",
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "Vimei Studio",
+    "shortDescription": "输入 @vimei 选 Vimei Cut。先看片、找参考、定方向，确认预览后再出片。",
+    "defaultPrompt": [
+      "帮我先看原片，研究适合的创意方向，一次只问我一个选择。",
+      "先看六秒咖啡动效示范。",
+      "Review my footage, research creative options and show me a preview before export."
+    ]
+  }
+}
